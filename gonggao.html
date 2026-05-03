@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公告 - 博爱职专</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:微软雅黑;background:#f5f5f5;padding-bottom:70px;}
+        .top{background:#00529B;color:#fff;text-align:center;padding:15px;font-size:20px;font-weight:bold;}
+        .wrap{padding:15px;}
+        .tip{background:#e8f0fb;padding:12px;border-radius:8px;margin-bottom:15px;text-align:center;color:#00529B;}
+        .item{background:#fff;padding:12px;border-radius:8px;margin-bottom:10px;}
+        .bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:65px;background:#fff;display:flex;border-top:1px solid #eee;}
+        .bottom-nav li{flex:1;text-align:center;line-height:65px;list-style:none;}
+        .bottom-nav li a{color:#666;text-decoration:none;}
+        .bottom-nav li.active a{color:#00529B;font-weight:bold;}
+    </style>
+</head>
+<body>
+<div class="top">校园公告</div>
+<div class="wrap">
+    <div class="tip">官方公告由管理员统一发布</div>
+    <div id="list"></div>
+</div>
+<ul class="bottom-nav">
+    <li><a href="index.html">首页</a></li>
+    <li class="active"><a href="gonggao.html">公告</a></li>
+    <li><a href="biaobai.html">表白墙</a></li>
+    <li><a href="my.html">我的</a></li>
+</ul>
+
+<script>
+const API_URL = "https://api.xiaoyuanapi.cn/boai2";
+
+async function getGonggao(){
+    let res = await fetch(API_URL+"/getGonggao");
+    return await res.json();
+}
+async function render(){
+    let arr = await getGonggao();
+    let html='';
+    arr.forEach(item=>{
+        html+=`<div class="item"><h4>${item.title}</h4><p>${item.content}</p><small>${item.time}</small></div>`;
+    });
+    document.getElementById('list').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>

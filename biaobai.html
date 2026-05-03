@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表白墙 - 博爱职专</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:微软雅黑;background:#f5f5f5;padding-bottom:70px;}
+        .top{background:#00529B;color:#fff;text-align:center;padding:15px;font-size:20px;font-weight:bold;}
+        .wrap{padding:15px;}
+        .add-box{background:#fff;padding:15px;border-radius:8px;margin-bottom:15px;}
+        input,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:4px;}
+        button{background:#00529B;color:#fff;border:none;padding:10px 20px;border-radius:4px;}
+        .item{background:#fff;padding:12px;border-radius:8px;margin-bottom:10px;}
+        .bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:65px;background:#fff;display:flex;border-top:1px solid #eee;}
+        .bottom-nav li{flex:1;text-align:center;line-height:65px;list-style:none;}
+        .bottom-nav li a{color:#666;text-decoration:none;}
+        .bottom-nav li.active a{color:#00529B;font-weight:bold;}
+    </style>
+</head>
+<body>
+<div class="top">校园表白墙</div>
+<div class="wrap">
+    <div class="add-box">
+        <input type="text" id="name" placeholder="表白对象名字/班级">
+        <textarea id="say" rows="4" placeholder="想说的话"></textarea>
+        <button onclick="addBiaobai()">提交表白</button>
+    </div>
+    <div id="list"></div>
+</div>
+<ul class="bottom-nav">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="gonggao.html">公告</a></li>
+    <li class="active"><a href="biaobai.html">表白墙</a></li>
+    <li><a href="my.html">我的</a></li>
+</ul>
+
+<script>
+const API_URL = "https://api.xiaoyuanapi.cn/boai2";
+
+async function getBiaobai(){
+    let res = await fetch(API_URL+"/getBiaobai");
+    return await res.json();
+}
+async function addBiaobai(){
+    let name=document.getElementById('name').value.trim();
+    let say=document.getElementById('say').value.trim();
+    if(!name||!say)return alert('请填写完整');
+    await fetch(API_URL+"/addBiaobai",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name,say,time:new Date().toLocaleString()})
+    });
+    render();
+    document.getElementById('name').value='';
+    document.getElementById('say').value='';
+}
+async function render(){
+    let arr = await getBiaobai();
+    let html='';
+    arr.forEach((item,idx)=>{
+        html+=`<div class="item"><h4>表白：${item.name}</h4><p>${item.say}</p><small>${item.time}</small></div>`;
+    });
+    document.getElementById('list').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>

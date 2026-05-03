@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:微软雅黑;background:#f5f5f5;padding:15px;}
+        .login-box{background:#fff;padding:20px;border-radius:8px;max-width:400px;margin:30px auto;}
+        .admin-box{display:none;background:#fff;padding:20px;border-radius:8px;max-width:600px;margin:0 auto;}
+        input,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:4px;}
+        button{background:#00529B;color:#fff;border:none;padding:10px 15px;border-radius:4px;margin:3px;}
+        .item{padding:12px;border-bottom:1px solid #eee;}
+        .del{background:#f44336;}
+        h3{margin:15px 0;color:#00529B;}
+    </style>
+</head>
+<body>
+
+<!-- 管理员登录 -->
+<div class="login-box" id="loginBox">
+    <h3>管理员登录</h3>
+    <input type="text" id="adUser" placeholder="管理员账号">
+    <input type="password" id="adPwd" placeholder="管理员密码">
+    <button onclick="adminLogin()">登录后台</button>
+</div>
+
+<!-- 管理后台面板 -->
+<div class="admin-box" id="adminBox">
+    <h3>发布官方公告</h3>
+    <input type="text" id="gTitle" placeholder="公告标题">
+    <textarea id="gContent" rows="4" placeholder="公告内容"></textarea>
+    <button onclick="pubGonggao()">发布公告</button>
+
+    <h3>所有公告（可删除）</h3>
+    <div id="gonggaoList"></div>
+
+    <h3>所有表白（可删除）</h3>
+    <div id="biaobaiList"></div>
+</div>
+
+<script>
+// 管理员账号密码
+const ADMIN_USER = "admin";
+const ADMIN_PWD = "123456";
+const API_URL = "https://api.xiaoyuanapi.cn/boai2";
+
+// 登录
+function adminLogin(){
+    let u = document.getElementById('adUser').value.trim();
+    let p = document.getElementById('adPwd').value.trim();
+    if(u===ADMIN_USER && p===ADMIN_PWD){
+        document.getElementById('loginBox').style.display='none';
+        document.getElementById('adminBox').style.display='block';
+        renderAll();
+    }else{
+        alert('账号密码错误');
+    }
+}
+
+// 发布公告
+async function pubGonggao(){
+    let title = document.getElementById('gTitle').value.trim();
+    let content = document.getElementById('gContent').value.trim();
+    if(!title||!content) return alert('请填写完整');
+    await fetch(API_URL+"/addGonggao",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({title,content,time:new Date().toLocaleString()})
+    });
+    alert('发布成功');
+    document.getElementById('gTitle').value='';
+    document.getElementById('gContent').value='';
+    renderAll();
+}
+
+// 删除公告
+async function delGonggao(idx){
+    await fetch(API_URL+"/delGonggao",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({idx})
+    });
+    renderAll();
+}
+
+// 删除表白
+async function delBiaobai(idx){
+    await fetch(API_URL+"/delBiaobai",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({idx})
+    });
+    renderAll();
+}
+
+// 渲染全部
+async function renderAll(){
+    let gList = await (await fetch(API_URL+"/getGonggao")).json();
+    let bList = await (await fetch(API_URL+"/getBiaobai")).json();
+
+    let gHtml = '';
+    gList.forEach((item,i)=>{
+        gHtml += `<div class="item">
+            <div>${item.title}</div>
+            <div>${item.content}</div>
+            <small>${item.time}</small>
+            <br><button class="del" onclick="delGonggao(${i})">删除</button>
+        </div>`;
+    });
+    document.getElementById('gonggaoList').innerHTML = gHtml;
+
+    let bHtml = '';
+    bList.forEach((item,i)=>{
+        bHtml += `<div class="item">
+            <div>表白：${item.name}</div>
+            <div>${item.say}</div>
+            <small>${item.time}</small>
+            <br><button class="del" onclick="delBiaobai(${i})">删除</button>
+        </div>`;
+    });
+    document.getElementById('biaobaiList').innerHTML = bHtml;
+}
+</script>
+</body>
+</html>
